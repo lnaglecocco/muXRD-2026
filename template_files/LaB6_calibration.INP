@@ -1,0 +1,156 @@
+r_wp  6.71690187 
+r_exp  32.8265026 
+r_p  5.12213873 
+r_wp_dash  11.848756 
+r_p_dash  13.4340856
+r_exp_dash  57.90664
+weighted_Durbin_Watson  1.38473033 
+gof  0.204618261
+local chi2 = (Get(r_wp) / Get(r_exp))^2;:  0.0418686328
+'out chi2.txt		use these lines only if you want to write chi2 to a separate file
+'Out(Get(r_wp), "r_wp %11.6f\n")
+'Out(Get(r_exp), "r_exp %11.6f\n")
+'Out(chi2, "chi2 %11.6f")
+
+ 'Backup_INP
+ 'Save_Best				'uncomment for final version
+'-------------------------------------------------------------- 
+'General information about refinement here 
+'Remove commented lines as required 
+'-------------------------------------------------------------- 
+iters 100000 
+chi2_convergence_criteria 0.0001 
+do_errors 
+ 
+'-------------------------------------------------------------- 
+'Information on datafile etc here
+'Check that default weighting is appropriate for your data
+'-------------------------------------------------------------- 
+xdd INPUT_FILE
+local CIF_DIFFRACTOGRAM_BLOCK_ID ="LaB6_scan3";		'must only be alpha-numeric, writes "data_" blocks in CIF
+
+x_calculation_step = Yobs_dx_at(Xo); convolution_step 4     
+
+
+'INSTRUMENT PARAMETERS
+	local CIF_DIFFRACTOMETER_NAME = "SSRL beam line 17-2";
+	Rp 9999   																		'primary goniometer radius   
+	Rs 708.87																	'secondary goniometer radius
+	'One_on_X(@, 4.77563567_LIMIT_MIN_0.0001)    									'usually commented out
+	'Simple_Axial_Model(axial, 0.000241760704_LIMIT_MIN_0.0001) 					'usually commented out
+	
+	lam       
+		ymin_on_ymax  0.0001       
+		la  1 lo  @ 1.119 lh  0.002    
+		x_calculation_step 0.005      
+	LP_Factor( 90) 'change the LP correction  or lh value if required 
+	
+	
+'MEASUREMENT DETAILS
+	start_X 15      
+	finish_X 47       
+	local CIF_TEMP = 300;
+	local CIF_SCAN_METHOD = step;
+	'Zero_Error(@, 0.00191034004)												'usually commented out
+
+
+'BACKGROUND DEFINITION
+'By default the bkd is a spline function. The number of values below defines the number of parameters used
+	bkg @   0
+			0
+			0
+			0
+			0
+			0
+			0
+			0
+			0
+			0
+			0
+			0
+	
+	  
+'DISPLACEMENT CORRECTION for capillary measurements (in mm) - values depend on Rp and Rs above
+	prm dv -0.0862562885`_0.131933147			'vertical displacement in mm   
+	prm dl -0.7522038`_49.6873273			'parallel displacement in mm   
+	th2_offset =(Rad ArcSin(dv Cos(2 Th)/Rs))+(Rad ArcSin(dl Sin(2 Th))/Rs);
+	
+'CAPILLARY ABSORPTION CORRECTION to intensities: https://topas.awh.durham.ac.uk/doku.php?id=capillary_absorption
+	prm packing_density  0.216900063`_0.0101790782 min 0.1 max 1.0 'typically 0.2 to 0.5
+	prm !capdia  0.61 'capillary diameter in mm
+	prm linab = Get(mixture_MAC) Get(mixture_density_g_on_cm3);:183.484887`_0 'in cm-1
+	prm muR = (capdia/20)*linab*packing_density;
+	Cylindrical_I_Correction(muR)
+
+'-------------------------------------------------------------- 
+'Information on structure 
+'-------------------------------------------------------------- 
+'Typically CIF import is used here
+'Should insert cell symmetry to constain lattice parameter or angle equivalences
+'Useful to add 'num_posns 0' to verify site symmetry is correct
+'		Wyckoff positions must be explicitly constrained in order to maintain site symmetry
+ 
+'--------------------------------------------------------------
+'Information on structure
+'Change recurring numbers in coordinates as required e.g. 0.3333 to =1/3;
+'--------------------------------------------------------------
+	str
+		phase_name LaB6
+		local CIF_PHASE_ID  1`
+		local CIF_PHASE_BLOCK_ID ="LaB6_NIST660C";
+		Cubic( 4.156826)   
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume  71.827  
+		space_group "Pm-3m"
+		site La1    x 0             y 0             z 0             occ La 1.         beq p1iso1  0.49906`_0.01687
+		site B1     x 0.1991        y 0.5           z 0.5           occ B  1.         beq p1iso2  0.36503`_0.02207
+
+		scale @  0.000216526449`_1.822e-05
+		r_bragg  2.78362415
+		Phase_Density_g_on_cm3( 4.71093703)
+		local !CIF_Z  1		'as determined from the completely ordered structural formula, i.e. Ba3NbMn2O9
+		local CIF_SUM_FORMULA = "La1B6";
+		local CIF_CRYSTAL_SYSTEM ="cubic";
+
+		weight_percent 50.0
+		
+'PHASE #1 MICROSTRUCTURAL INFORMATION		
+		'CS_L(csl1, 10000_4437.3662_LIMIT_MIN_0.3)  
+		'CS_G(csg1, 10000_169759.091_LIMIT_MIN_0.3)  
+		'Strain_L(sl1, 0.01050787_0.00297534506)  
+		'Strain_G(sg1, 0.080084202_0.000186235747)
+
+'PHASE #1 SPECIFIC OUTPUT - comment out as necessary
+		'append_bond_lengths								'adds bond lengths to .INP/.OUT
+		Rietveld_Tics_2th(LaB6.ticks,0)   	'second value defines tick offset
+		'Out_FCF(PHASE1.FCF)								'Exports structure factor tables
+		
+
+
+
+'REFINEMENT PARAMETERS ADDED TO ALL STRUCTURES (e.g., instrument profile)
+		
+	for strs { 
+		TCHZ_Peak_Type(
+			pku, 0.0124292291`_0.0101643765,
+			pkv, -0.000761011926`_0.000253200985,
+			pkw, 0.00674918191`_0.0100485671, 
+			pkz,-0.00619129498`_0.0100328851,
+			pky, 0.0001`_0.000378609255_LIMIT_MIN_0.0001,
+			pkx, 0.00214681211`_7.34353005e-05
+		)   
+	}
+
+
+	'elemental_composition
+	
+	
+			
+'OUTPUT FOR XDD AND ALL STRUCTURES
+			
+		Rietveld_Plot(Rietveld_plot.xyd)
+		'Out_pdCIF(filename.cif, "meas", =Get(bkg);)
+		
+consider_lattice_parameters

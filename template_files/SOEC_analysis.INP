@@ -1,0 +1,1593 @@
+'--------------------------------------------------------------  
+'Input File for multi-phase single pattern Rietveld Refinement  
+'Replace any $, # or text after ---> as needed  
+'Use Ta-> button to save/send to topas; Ta button to launch topas; run in topas with red arrow  
+'--------------------------------------------------------------  
+r_wp  6.20602866 r_exp  21.3457358 r_p  4.62212291 r_wp_dash  11.2131823 r_p_dash  10.7821595 r_exp_dash  38.5679215 weighted_Durbin_Watson  0.139006744 gof  0.290738568
+local chi2 = (Get(r_wp) / Get(r_exp))^2;:  0.0845289146
+'out chi2.txt		use these lines only if you want to write chi2 to a separate file 
+'Out(Get(r_wp), "r_wp %11.6f\n") 
+'Out(Get(r_exp), "r_exp %11.6f\n") 
+'Out(chi2, "chi2 %11.6f") 
+ 
+ 'Backup_INP 
+ 'Save_Best				'uncomment for final version 
+'--------------------------------------------------------------  
+'General information about refinement here  
+'Remove commented lines as required  
+'--------------------------------------------------------------  
+iters 100000  
+chi2_convergence_criteria 0.0001  
+do_errors  
+'randomize_on_errors
+'continue_after_convergence
+
+'------- defines
+'#define Pt_phase
+'#define Pt_Pawley
+'#define Ag_phase
+'#define Ag_Pawley
+'#define rhombo_LSCF
+'#define cubic_LSCF
+'#define ortho_LSCF
+'#define Fe3O4_phase
+'#define CoFe3O4_phase
+'#define Co3O4_phase
+'#define GDC_phase
+'#define GDC_Pawley
+'#define cubic_YSZ_phase
+'#define tetragonal_YSZ_phase 
+'#define Co_Fe_rocksalt
+'#define Ni_phase  
+'#define Ni_dihydroxide_phase  
+'#define Ni_oxyhydroxide_phase
+'#define NiO_phase
+'#define SrZrO3_cubic_phase
+'#define SrZrO3_ortho_phase
+'#define SrO_phase
+'#define second_rhombo_LSCF
+'#define AgO_phase
+'#define PtO_phase
+
+' Define peakshape parameters
+	prm !pku 0
+	prm !pkv 0
+	prm !pkw 0
+	prm !pkz 0
+	prm !pky 0
+	prm !pkx 0
+
+'--------------------------------------------------------------  
+'Information on datafile etc here 
+'Check that default weighting is appropriate for your data 
+'--------------------------------------------------------------  
+xdd INPUT_FILE 
+local CIF_DIFFRACTOGRAM_BLOCK_ID ="10048_th8_2024_02_29_2213_scan1";													'must only be alpha-numeric, writes "data_" blocks in CIF 
+ 
+weighting = 1/Yobs;
+
+x_calculation_step = Yobs_dx_at(Xo); convolution_step 4      
+ 
+ 
+'INSTRUMENT PARAMETERS 
+	local CIF_DIFFRACTOMETER_NAME = "SSRL beam line 17-2"; 
+	Rp 9999   																		'primary goniometer radius    
+	Rs 205.27																		'secondary goniometer radius 
+	'One_on_X(@, 4.77563567_LIMIT_MIN_0.0001)    						'usually commented out 
+	'Simple_Axial_Model(axial, 0.000241760704_LIMIT_MIN_0.0001) 	'usually commented out 
+	 
+	lam        
+		ymin_on_ymax  0.0001        
+		la  1 lo    WAVELENGTH lh  0.002     
+		x_calculation_step 0.005       
+	LP_Factor( 90) 'change the LP correction  or lh value if required  
+	 
+	 
+'MEASUREMENT DETAILS 
+	start_X 15      
+	finish_X 47         
+	local CIF_TEMP = 300; 
+	local CIF_SCAN_METHOD = step; 
+	Zero_Error(@, 0.0)												'usually commented out 
+ 
+'START_BACKGROUND_DEFINITION 
+	bkg @  387.54347`_16720.3375
+			 -276.726038`_2793.48224
+			 38.1857893`_2873.4821
+			 0.945734546`_120.446205
+			 -5.17069694`_38.6657331
+			 -4.87963347`_2.91379361
+			 9.51964976`_1.34284118
+			 -7.9125905`_1.29478692
+			 4.64806947`_1.09974195
+			 10.0973976`_1.17961257
+			 -3.7762336`_0.861294282
+			 -2.66179455`_0.884023028
+			 6.7051986`_0.681195978
+			 -4.26573565`_0.746234674
+			 3.34666245`_0.510000921
+			 -2.47570995`_0.548162881
+'END_BACKGROUND_DEFINITION
+	 
+	   
+
+ 
+'##############################################################################                                                  
+'##############################################################################
+'									  CONTACT STRUCTURES
+'##############################################################################
+'-------------------------------------------------------------- 
+'Information on Pt structure 
+'-------------------------------------------------------------- 
+#ifdef Pt_phase
+'{{{ 
+	str 
+		phase_name Pt
+		local CIF_PHASE_ID  1 
+		local CIF_PHASE_BLOCK_ID ="Ag"; 
+		Cubic( !Pt_LP 3.91 )   
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  67.955_0.011
+		space_group Fm-3m 
+		site Pt1		num_posns 0    x 0             y 0             z 0             occ Pt 1.         beq !beq_Pt  0.08177_0.06920_LIMIT_MIN_0.01 min 0.01 max 3.0
+ 
+		scale Pt_phase_scale_factor  1.64229319e-06_3.572e-08	   
+		r_bragg  1.58862031
+		Phase_Density_g_on_cm3( 10.5433983_0.00170375151)   
+		local !CIF_Z  1		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = "Pt"; 
+		local CIF_CRYSTAL_SYSTEM ="Cubic"; 
+		'Specimen_Displacement(!Pt_dis,0) 
+
+		weight_percent 50.0
+ 
+		'PHASE #1 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(!csL_Pt, 10000)   
+		'CS_G(!csG_Pt, 10000)   
+		Strain_L(sL_Pt, 0.001 min 0.0001 max 10000)      
+		Strain_G(sG_Pt, 0.001 min 0.0001 max 10000)   
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+		'PHASE #1 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(Pt_phase.ticks,0) 
+		'Out_FCF(Ag.FCF)							'Exports structure factor tables '}}}
+#endif
+
+#ifdef Pt_Pawley
+	hkl_Is
+		phase_name "Pt (Pawley)"
+		Cubic( Pawley_Pt_LP 3.925 min 3.89 max 3.945 )   
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  67.955_0.011
+		space_group Fm-3m 
+		load hkl_m_d_th2 I 
+		{
+			   1   1   1   8    2.32774       27.89523 Pt_Pawley_first_peak_intensity 5
+			   2   0   0   6    2.01589       32.32026 Pt_Pawley_second_peak_intensity 1
+			   2   2   0  12    1.42545       46.35837 0
+		}
+		Strain_L(sL_Pt_Pawley, 0.001 min 0.0001 max 1)      
+		Strain_G(sG_Pt_Pawley, 0.001 min 0.0001 max 1) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+
+		Rietveld_Tics_2th(Pt_Pawley.ticks,0) 
+
+#endif
+'-------------------------------------------------------------- 
+'Information on Ag structure (ONLY PRESENT IN PNNL SAMPLES)
+'-------------------------------------------------------------- 
+#ifdef Ag_phase
+'{{{ 
+	str 
+		phase_name Ag 
+		local CIF_PHASE_ID  1 
+		local CIF_PHASE_BLOCK_ID ="Ag"; 
+		Cubic( ag_LP 4.032 min 3.999 max 4.1)   
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  67.955_0.011
+		space_group Fm-3m 
+		site Ag1		num_posns 0    x 0             y 0             z 0             occ Ag 1.         beq !p1iso1  0.08177_0.06920_LIMIT_MIN_0.01 min 0.01 max 3.0
+ 
+		scale Ag_phase_scale_factor  1.64229319e-06_3.572e-08	   
+		r_bragg  1.58862031
+		Phase_Density_g_on_cm3( 10.5433983_0.00170375151)   
+		local !CIF_Z  1		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = "Ag"; 
+		local CIF_CRYSTAL_SYSTEM ="Cubic"; 
+		'Specimen_Displacement(!Agdis,0) 
+
+		weight_percent 50.0
+ 
+		'PHASE #1 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(!csL1, 10000)   
+		'CS_G(!csG1, 10000)   
+		Strain_L(sL1, 0.001 min 0.0001 max 10000)      
+		Strain_G(sG1, 0.001 min 0.0001 max 10000)   
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+		'PHASE #1 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(Ag_phase.ticks,0) 
+		'Out_FCF(Ag.FCF)							'Exports structure factor tables '}}}
+#endif
+
+#ifdef Ag_Pawley
+	hkl_Is
+		phase_name "Ag (Pawley)"
+		Cubic( Pawley_Ag_LP 4.054 min 4.05 max 4.06 )   
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  67.955_0.011
+		space_group Fm-3m 
+		load hkl_m_d_th2 I 
+		{
+			   1   1   1   8    2.32774       27.89523 Ag_Pawley_first_peak_intensity 5
+			   2   0   0   6    2.01589       32.32026 Ag_Pawley_second_peak_intensity 1
+			   2   2   0  12    1.42545       46.35837 0
+		}
+		Strain_L(sL_Ag_Pawley, 0.001 min 0.0001 max 1)      
+		Strain_G(sG_Ag_Pawley, 0.001 min 0.0001 max 1) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+
+		Rietveld_Tics_2th(Ag_Pawley.ticks,0) 
+
+#endif
+
+'##############################################################################
+'										ANODE STRUCTURES
+'##############################################################################	
+'-------------------------------------------------------------- 
+'Information on RHOMBOHEDRAL-LSCF structure  
+'-------------------------------------------------------------- 
+#ifdef rhombo_LSCF
+'{{{ 
+		str 
+		phase_name R-3c-La0.6Sr0.4Co0.2Fe0.8O3 
+		local CIF_PHASE_ID  2` 
+		local CIF_PHASE_BLOCK_ID ="R-3c-La0.6Sr0.4Co0.2Fe0.8O3";    
+		Hexagonal( ab_rhombo_LSCF  5.515568`_0.000285 min 5.4 max 5.6, c_rhombo_LSCF 13.472471`_0.001583 min 13.35 max 13.62)  
+
+		prm cubic_metric = Sqrt(6)*ab_rhombo_LSCF/c_rhombo_LSCF;:0 
+
+		al 90.       
+		be 90.       
+		ga 120.      
+		volume  354.943`_0.056
+		space_group "R-3cH" 
+		site La1		num_posns  6    x 0             y 0             z 0.25          occ La+3 lan  0.48113`_0.02540 min 0.01 max 1      beq p2iso1  2.71265`_0.07802_LIMIT_MAX_3 min 0.01 max 3.0 
+		site Sr1		num_posns  6    x 0             y 0             z 0.25          occ Sr+2 =1-lan;:  0.51887`_0.02540													beq p2iso1  2.71265`_0.07802 min 0.01 max 3.0 
+		site Co1		num_posns  6    x 0             y 0             z 0             occ Co+3 !co  0.2_0.20084_LIMIT_MIN_0.05 min 0.05 max 0.5     beq p2iso2  2.99954`_0.11406 min 0.01 max 3.0             
+		site Fe1		num_posns  6    x 0             y 0             z 0             occ Fe+3 =1-co; :  0.80000				         					beq p2iso2  2.99954`_0.11406_LIMIT_MAX_3 min 0.01 max 3.0             
+		site O1	    	num_posns  18   x p2xpos5 0.55048 min 0.4 max 0.7 y 0             z 0.25          occ O-2  1.         														beq p2iso3  5.00000`_0.19499_LIMIT_MAX_5 min 0.01 max 5.0
+		 
+		scale rhombo_LSCF_scale_factor  1.8e-06
+		r_bragg  4.43216654
+		Phase_Density_g_on_cm3( 5.80746086`_0.0990451966)   
+		local !CIF_Z  2		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = "LSCF"; 
+		local CIF_CRYSTAL_SYSTEM ="rhombohedral"; 
+		'Specimen_Displacement(LSCFdis, 0.0852844983`_0.00208962231)				'height displacement in mm 
+ 
+		Get_Distance(Fe1 27 0 0 0 Co1 12 1 0 0, , 3.89414402)  
+		Get_Distance(Fe1 27 0 0 0 O1 0 0 0 0, , 3.89414402)  
+		Get_Distance(O1 0 0 0 0 Co1 12 1 0 0, , 3.89414402)       
+
+		sites_geometry oct_tilt_angle_geo
+ 		 load site_to_restrain { Fe1 27 0 0 0 O1 0 0 0 0 Co1 12 1 0 0 }
+		prm oct_tilt_angle = Sites_Geometry_Angle(oct_tilt_angle_geo); :  76.12026`_0.07137 
+		prm oct_tilt_angle_deviation = 180 - oct_tilt_angle; :  14.133674`_13.9156315
+
+		weight_percent 50.0
+		 
+'PHASE #2 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(csL2, 1000 min 0.0001 max 10000)   
+		'CS_G(csG2, 1000 min 0.0001 max 10000)   
+		Strain_L(sL2, 0.001 min 0.0001 max 1)   
+		Strain_G(sG2, 0.001 min 0.0001 max 1)
+		Stephens_hexagonal(eta, 1.13686838e-13`_35.9195107_LIMIT_MIN_0 min 0 max 1.0, s400, 0.930114881`_0.642153502_LIMIT_MAX_1 min 0, s202, 1244.62312`_1663.96853 min 0, s004, 48.4743735`_63.7621404 min 0)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #2 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(rhombo_LSCF.ticks,0) 
+		'Out_FCF(R-3c_LSCF.FCF)							'Exports structure factor tables '}}}
+
+#endif
+	
+'-------------------------------------------------------------- 
+'Information on CUBIC-LSCF structure  
+'-------------------------------------------------------------- 
+#ifdef cubic_LSCF
+'{{{ 
+		str 
+		phase_name Pm-3m-La0.6Sr0.4Co0.2Fe0.8O3 
+		local CIF_PHASE_ID  2.2`
+		local CIF_PHASE_BLOCK_ID ="Pm-3m-La0.6Sr0.4Co0.2Fe0.8O3";           
+		Cubic( @  3.901199`_0.000072 min 3.84 max 4.0) 
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume  59.374`_0.003
+		space_group Pm-3m
+		prm lant 0.44283`_0.01526 min 0.3 max 0.9
+		site La1    x 0.5           y 0.5           z 0.5           occ La+3 =lant; beq p2p2iso1  0.27152`_0.03003 min 0.01 max 3.0
+		site Sr1    x 0.5           y 0.5           z 0.5           occ Sr+2 =1-lant;:  0.55717`_0.01526 beq p2p2iso1  0.27152`_0.03003 min 0.01 max 3.0
+		site Co1    x 0             y 0             z 0             occ Co+3 0.2        beq p2p2iso2  0.01000`_0.03077 min 0.01 max 3.0            
+		site Fe1    x 0             y 0             z 0             occ Fe+3 0.8        beq p2p2iso2  0.01000`_0.03077_LIMIT_MIN_0.01 min 0.01 max 3.0           
+		site O1     x 0.5           y 0             z 0             occ O-2  1.         beq p2p2iso3  2.99990`_0.08760_LIMIT_MAX_3 min 0.01 max 3.0              
+		 
+		scale cubic_LSCF_scale_factor  6.12000133e-05`_1.378e-06	   
+		r_bragg  3.07259498
+		Phase_Density_g_on_cm3( 6.01594286`_0.0592803988)   
+		local !CIF_Z  2		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = "LSCF"; 
+		local CIF_CRYSTAL_SYSTEM ="cubic"; 
+		'Specimen_Displacement(LSCFdis, 0.0852844983`_0.00208962231)				'height displacement in mm 
+
+		weight_percent 50.0
+		 
+'PHASE #2.2 MICROSTRUCTURAL INFORMATION		 
+	'	CS_L(csL2p2, 10000_116598.907)   
+	'	CS_G(csG2p2, 9999.99166_23170679)   
+		Strain_L(sL2p2, 0.001`_0.0188826411_LIMIT_MIN_0.001 min 0.001 max 2)   
+		Strain_G(sG2p2, 1.53897711`_0.0130206755    min 0.001 max 2) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+
+'PHASE #2.2 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(cubic_LSCF.ticks,0) 
+		'Out_FCF(Pm-3m-LSCF.FCF)							'Exports structure factor tables '}}}
+#endif
+		
+'-------------------------------------------------------------- 
+'Information on ORTHORHOMBIC-LSCF structure  
+'-------------------------------------------------------------- 
+
+#ifdef ortho_LSCF
+'{{{ 
+		str 
+		phase_name Pbnm-La0.6Sr0.4Co0.2Fe0.8O3 
+		local CIF_PHASE_ID  2.3 
+		local CIF_PHASE_BLOCK_ID ="Pbnm-La0.6Sr0.4Co0.2Fe0.8O3"; 
+		a  @ 5.475  min 5 max 6  '5.475
+		b  @ 5.536   min 5 max 6 '5.536
+		c  @ 7.848  min 7 max 8.5  '7.848  
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume 237.87
+		space_group Pbnm
+		site La1		num_posns 0    x 0             y 0             z 0.25          occ La+3 !lanth 0.7 min 0.0 max 1.0   beq	p2p3iso1 .1 min 0.01 max 3.0            
+		site Sr1		num_posns 0    x 0             y 0             z 0.25          occ Sr+2 =1-lanth;: 0.3        beq	p2p3iso1 .1 min 0.01 max 3.0            
+		site Co1		num_posns 0    x 0.5           y 0             z 0             occ Co+3 0.3        beq p2p3iso2 .1 min 0.01 max 3.0            
+		site Fe1		num_posns 0    x 0.5           y 0             z 0             occ Fe+3 0.7        beq p2p3iso2 .1 min 0.01 max 3.0            
+		site O1 		num_posns 0    x -.001         y 0.469         z 0.25          occ O-2  1.         beq p2p3iso3 .1 min 0.01 max 3.0            
+		site O2 		num_posns 0    x 0.238         y 0.261         z -.037         occ O-2  1.         beq p2p3iso3 .1 min 0.01 max 3.0            
+		 
+		scale ortho_LSCF_scale_factor  3.67217129e-11_2.168e-08_LIMIT_MIN_1e-15	   
+		r_bragg  25.7237992
+		Phase_Density_g_on_cm3( 7.1762291)   
+		local !CIF_Z  2		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = "LSCF"; 
+		local CIF_CRYSTAL_SYSTEM ="Orthorhombic"; 
+		'Specimen_Displacement(LSCFdis,-0.0788439774_0.00573967397)				'height displacement in mm 
+		
+		weight_percent 50.0
+		 
+'PHASE #2.3 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(!csL2p3, 10000_127665.945_LIMIT_MIN_0.3)   
+		'CS_G(!csG2p3, 10000_6004967.23_LIMIT_MIN_0.3)   
+		Strain_L(sL2p3, 0.001 min 0 max 3)   
+		Strain_G(sG2p3, 0.001 min 0 max 3) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #2.3 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(ortho_LSCF.ticks,0) 
+		'Out_FCF(Pbnm-LSCF.FCF)							'Exports structure factor tables '}}}
+#endif
+		
+'-------------------------------------------------------------- 
+'Information on IRON(II,III) OXIDE structure  
+'-------------------------------------------------------------- 
+#ifdef Fe3O4_phase
+''{{{ 
+		str 
+		phase_name Fe3O4 
+		local CIF_PHASE_ID  3`
+		local CIF_PHASE_BLOCK_ID ="Iron(II,III) Oxide"; 
+		Cubic( @  8.412794`_0.000121 min 8.3 max 8.45) 
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  588.480`_0.294
+		space_group Fd-3mZ 
+		site Fe1	num_posns  8   x 0.125         y 0.125         z 0.125        occ Fe+2 1     beq Fe3O4_iso1  1.53100`_0.31891 min 0.01 max 3.0             
+		site Fe1	num_posns  16  x 0.5           y 0.5           z 0.5          occ Fe+3 1     beq Fe3O4_iso1  1.53100`_0.31891_LIMIT_MIN_0.01 min 0.01 max 3.0                     
+		site O1 	num_posns  32  x 0.261         y 0.261         z 0.261        occ O-2  1     beq Fe3O4_iso2 0.5 min 0.01 max 5.0    
+ 
+		scale Fe3O4_phase_scale_factor  6.72083183e-08`_3.962e-09	   
+		r_bragg  0.948233024
+		Phase_Density_g_on_cm3( 5.22660252`_0.00260546367)   
+		local !CIF_Z  2		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = "Fe3O4"; 
+		local CIF_CRYSTAL_SYSTEM ="cubic"; 
+		'Specimen_Displacement(!Fe3O4dis,0)				'height displacement in mm 
+
+		weight_percent 50.0
+ 
+		 
+'PHASE #3 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(Fe3O4_cs, 10000 min 0.001 max 10000)
+		'CS_G(Fe3O4_cs, 10000 min 0.001 max 10000)
+		Strain_L(Fe3O4_sL, 0.001 min 0.0001 max 3)
+		Strain_G(Fe3O4_sG, 0.001 min 0.0001 max 3)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #3 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(Fe3O4_phase.ticks,0) 
+		'Out_FCF(Fe3O4.FCF)							'Exports structure factor tables '}}}
+
+#endif
+		
+'-------------------------------------------------------------- 
+'Information on MIXED IRON COBALT(II,III) OXIDE structure  
+'-------------------------------------------------------------- 
+#ifdef CoFe3O4_phase
+'{{{ 
+		str 
+		phase_name FeCo3O4 
+		local CIF_PHASE_ID  3.2
+		local CIF_PHASE_BLOCK_ID ="Cobalt(II,III) Oxide"; 
+		Cubic(  @  8.304404 min 8.05 max 8.43) 
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  559.757_0.421
+		space_group Fd-3mZ 
+		prm O_xyz_Co3O4  0.271_0.00864457196_LIMIT_MIN_0.251 min 0.251 max 0.271
+		site Co1		num_posns  8   x 0.125         y 0.125         z 0.125         occ Co+2 0.5                beq CoFe3O4_beq1  3.81644_1.80480 min 0.1 max 5
+		site Fe1		num_posns  8   x 0.125         y 0.125         z 0.125         occ Fe+2 0.5                beq CoFe3O4_beq1  3.81644_1.80480 min 0.1 max 5
+		site Co1		num_posns  16  x 0.5           y 0.5           z 0.5           occ Co+3 0.5                beq CoFe3O4_beq1  3.81644_1.80480 min 0.1 max 5
+		site Fe1		num_posns  16  x 0.5           y 0.5           z 0.5           occ Fe+3 0.5                beq CoFe3O4_beq1  3.81644_1.80480_LIMIT_MIN_0.1 min 0.1 max 5
+		site O1 		num_posns  32  x =O_xyz_Co3O4; y =O_xyz_Co3O4; z =O_xyz_Co3O4; occ O-2  1                       beq CoFe3O4_beq2  4.30679_3.72449_LIMIT_MIN_0.1 min 0.1 max 5        
+ 
+		scale CoFe3O4_phase_scale_factor  9.0555248e-09_2.297e-09	   
+		r_bragg  13.2900755
+		Phase_Density_g_on_cm3( 5.6047322_0.00421148)   
+		local !CIF_Z  2		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = "Co3O4"; 
+		local CIF_CRYSTAL_SYSTEM ="cubic"; 
+		'Specimen_Displacement(!Co3O4dis,0)				'height displacement in mm 
+
+		weight_percent 50.0
+ 
+		 
+'PHASE #3.2 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(!csL3p2, 25.8613549_5.24854872_LIMIT_MIN_0.3)   
+		'CS_G(!csG3p2, 10000)   
+		Strain_L(CoFe3O4_sL, 0.3 min 0.0001 max 3)
+		Strain_G(CoFe3O4_sG, 0.3 min 0.0001 max 3)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #3.2 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(CoFe3O4_phase.ticks,0) 
+		'Out_FCF(Co3O4.FCF)							'Exports structure factor tables '}}}
+#endif
+		
+'-------------------------------------------------------------- 
+'Information on COBALT(II,III) OXIDE structure  
+'-------------------------------------------------------------- 
+#ifdef Co3O4_phase
+'{{{ 
+		str 
+		phase_name Co3O4 
+		local CIF_PHASE_ID  3.2
+		local CIF_PHASE_BLOCK_ID ="Cobalt(II,III) Oxide"; 
+		Cubic(   8.242523 min 8.05) 
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  552.352_0.356
+		space_group Fd-3mZ 
+		prm O_xyz_Co3O4  0.271_0.00514036895 min 0.251 max 0.271
+		site Co1		num_posns  8   x 0.125         y 0.125         z 0.125         occ Fe+2 1                beq Co3O4_beq1  2.63287_0.58895 min 0.1 max 5        
+		site Co1		num_posns  16  x 0.5           y 0.5           z 0.5           occ Fe+3 1                beq Co3O4_beq1  2.63287_0.58895 min 0.1 max 5                 
+		site O1 		num_posns  32  x =O_xyz_Co3O4; y =O_xyz_Co3O4; z =O_xyz_Co3O4; occ O-2  1                       beq Co3O4_beq2  3.61358_1.77026_LIMIT_MIN_0.1 min 0.1 max 5        
+ 
+		scale Co3O4_phase_scale_factor  1.81110486e-08_1.589e-09	   
+		r_bragg  1.30293628
+		Phase_Density_g_on_cm3( 5.56846272_0.00358772933)   
+		local !CIF_Z  2		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = "Co3O4"; 
+		local CIF_CRYSTAL_SYSTEM ="cubic"; 
+		'Specimen_Displacement(!Co3O4dis,0)				'height displacement in mm 
+
+		weight_percent 50.0
+ 
+		 
+'PHASE #3.2 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(!csL3p2, 25.8613549_5.24854872_LIMIT_MIN_0.3)   
+		'CS_G(!csG3p2, 10000)   
+		Strain_L(Co3O4_sL, 0.3 min 0.0001 max 3)
+		Strain_G(Co3O4_sG, 0.3 min 0.0001 max 3)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #3.2 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(Co3O4_phase.ticks,0) 
+		'Out_FCF(Co3O4.FCF)							'Exports structure factor tables '}}}
+#endif
+
+
+'-------------------------------------------------------------- 
+'Information on COBALT(II) OXIDE structure  
+'-------------------------------------------------------------- 
+
+#ifdef Co_Fe_rocksalt
+'{{{
+	str
+		phase_name (Fe,Co)O
+		local CIF_PHASE_ID  2.3
+		local CIF_PHASE_BLOCK_ID ="Iron, Cobalt (II) Oxide"; 
+		Cubic (@  4.259060_0.000090 min 4 max 4.5)     
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume  77.418_0.004
+		site Co1    x 0.            y 0.            z 0.            occ Co+2 co_occ  0.53253_1.01124_LIMIT_MIN_0 min 0 max 1 beq 0.552697846  
+		site Fe1    x 0.            y 0.            z 0.            occ Fe+2 =1-co_occ;:  0.46747_1.01124 beq 0.552697846  
+		site O1     x 0.5           y 0.5           z 0.5           occ O-2  1.         beq 0.552697846  
+		space_group Fm-3m
+		
+		scale Co_Fe_rocksalt_scale_factor  4.69409591e-07_7.28e-07_LIMIT_MIN_1e-15	   
+		r_bragg  0.895967946
+		Phase_Density_g_on_cm3( 6.35919463_5.12369161)
+		MVW( 295.865_238.383, 77.258_0.005, 2.365_5.424)
+		local !CIF_Z  2		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = ""; 
+		local CIF_CRYSTAL_SYSTEM ="cubic"; 
+		'Specimen_Displacement(!FeCoOdis,0)				'height displacement in mm
+
+		weight_percent 50.0
+'
+'		 
+'PHASE #3.23 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(csL3p3, 9999.99958_200236.419_LIMIT_MIN_0.3)   
+		'CS_G(csG3p3, 9999.99998_5557866.22_LIMIT_MIN_0.3)   
+		Strain_L(sL3p3, 0.000100000024_0.0423682002_LIMIT_MIN_0.0001 min 0.0001 max 1.2)   
+		Strain_G(sG3p3, 0.0786677894_0.030667088_LIMIT_MIN_0.0001    min 0.0001 max 1.2) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #3.23 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(Co_Fe_rocksalt.ticks,0) 
+		'Out_FCF(FeCoO.FCF)							'Exports structure factor tables
+
+'}}}
+#endif
+
+
+'##############################################################################
+'										CDB STRUCTURES
+'##############################################################################		
+'-------------------------------------------------------------- 
+'Information on GD-DOPED CERIA structure  
+'-------------------------------------------------------------- 
+#ifdef GDC_phase
+'{{{ 
+		str 
+		phase_name Gd0.1Ce0.9O1.95 
+		local CIF_PHASE_ID  4
+		local CIF_PHASE_BLOCK_ID ="Gd0.1Ce0.9O1.95"; 
+		Cubic( p4_a  5.442047_0.000323 min 5.415 max 5.5)  
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  161.171_0.029
+		space_group Fm-3m 
+		site Gd1 num_posns  4   x 0             y 0             z 0             occ Gd+3 gd  =11.08634*p4_a-59.98178;:  0.35061_0.00358 min 0 max 1.0    	beq p4iso1  0.40985_0.09466_LIMIT_MIN_0.01 min 0.01 max 3.0 
+		site Ce1 num_posns  4   x 0             y 0             z 0             occ Ce+4 =1-gd;:  0.64939_0.00358			  								beq p4iso1  0.40985_0.09466 min 0.01 max 3.0 
+		site O1  num_posns  8   x 0.25          y 0.25          z 0.25          occ O-2  =((3*gd)+((1-gd)*4))/4;:  0.91235_0.00089				  								beq p4iso2  1.02161_0.50982_LIMIT_MIN_0.01 min 0.01 max 5.0         
+ 
+		scale GDC_phase_scale_factor  2.24514455e-05`_3.659e-06	    
+		r_bragg  5.62937361
+		Phase_Density_g_on_cm3( 7.2142125_0.0219036777)   
+		local !CIF_Z  2		'as determined from the completely ordered structural formula
+		local CIF_SUM_FORMULA = "GdxCe1-xO2-d"; 
+		local CIF_CRYSTAL_SYSTEM ="Cubic"; 
+		'Specimen_Displacement(GDCdis, 0.272534926_0.00955678914) 
+
+		weight_percent 50.0
+ 
+'PHASE #4 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(csL4, 8738.03983_207743.133_LIMIT_MIN_0.3)   
+		'CS_G(csG4, 54.6373999_3.27966851)   
+		Strain_L(sL4, 0.00144167725`_0.025881653_LIMIT_MIN_0.0001 min 0.00001 max 1)    
+		Strain_G(sG4, 0.194622589`_0.077353504_LIMIT_MIN_0.0001 min 0.00001 max 1)    
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #4 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(GDC_phase.ticks,0) 
+		'Out_FCF(GDC.FCF)							'Exports structure factor tables '}}}
+#endif
+
+#ifdef GDC_Pawley
+'{{{ 
+	hkl_Is
+		phase_name "GDC (Pawley)"
+		Cubic( GDC_Pawley  5.442047_0.000323 min 5.415 max 5.5)  
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  161.171_0.029
+		space_group Fm-3m 
+		load hkl_m_d_th2 I 
+		{
+			   1   1   1   8    3.132818      20.63391     GDC_Pawley_first_peak_intensity  11.6626408`_0.08973 min = GDC_Pawley_second_peak_intensity; 
+			   2   0   0   6    2.713100      23.86969     GDC_Pawley_second_peak_intensity  4.91507725`_0.07151 min 0
+			   2   2   0  12    1.918451      34.01037     GDC_Pawley_third_peak_intensity  14.8910321`_0.1606 min 0 
+			   3   1   1  24    1.636061      40.11191     GDC_Pawley_fourth_peak_intensity  14.0693588`_0.1816 min 0 
+			   2   2   2   8    1.566409      41.97776     GDC_Pawley_fifth_peak_intensity  2.65645085`_0.1238 min 0 
+		}
+		'Specimen_Displacement(GDCdis, 0.272534926_0.00955678914) 
+ 
+'PHASE MICROSTRUCTURAL INFORMATION	
+		Strain_L(sL_GDC_Pawley, 0.00144167725`_0.025881653_LIMIT_MIN_0.0001 min 0.00001 max 0.9)    
+		Strain_G(sG_GDC_Pawley, 0.194622589`_0.077353504_LIMIT_MIN_0.0001 min 0.00001 max 0.9)  
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)     
+ 
+'PHASE SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(GDC_Pawley.ticks,0) 
+#endif
+
+'##############################################################################
+'										ELECTROLYTE STRUCTURES
+'############################################################################## 		 
+'-------------------------------------------------------------- 
+'Information on YSZ structure  
+'-------------------------------------------------------------- 
+#ifdef cubic_YSZ_phase
+'{{{ 
+	str 
+		phase_name "8YSZ (cubic)" 
+		local CIF_PHASE_ID  5
+		local CIF_PHASE_BLOCK_ID ="8YSZ"; 
+		Cubic( ysz_a  5.146746_0.000072 min 5.12 max 5.16)   
+		al 90.       
+		be 90.       
+		ga 90.       
+		volume  136.332_0.006
+		space_group Fm-3m 
+		site Zr1 num_posns  4   x 0             y 0             z 0             occ Zr+4 zr =-5.23759*ysz_a+27.76333;:  0.82982`_0.00248 min 0 max 1.0			beq p5iso1  3.25529`_0.70180 min 0.01 max =p5iso2;
+		site Y1  num_posns  4   x 0             y 0             z 0             occ Y+3  =1-zr;:  0.17018`_0.00248		beq p5iso1  3.25529`_0.70180 min 0.01 max =p5iso2;
+		site O1  num_posns  8   x 0.25          y 0.25          z 0.25          occ O-2  =((zr*4)+((1-zr)*3))/4;:  0.95745`_0.00062		beq p5iso2  4.61290`_1.13343 min 0.015 max 5.0          
+ 
+		scale cubic_YSZ_phase_scale_factor  1e-05_3.884e-09	   
+		r_bragg  14.2774032
+		Phase_Density_g_on_cm3( 5.90635374_0.00192842004)   
+		local !CIF_Z  1		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = ""; 
+		local CIF_CRYSTAL_SYSTEM ="Cubic"; 
+		'Specimen_Displacement(!YSZdis,-0.00344303617_0.00370525856) 
+
+		weight_percent 50.0
+ 
+'PHASE #5 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(csL_YSZ, 10000_64086.1776_LIMIT_MIN_0.3  min 0.001 max 10000)   
+		'CS_G(csG_YSZ, 10000_686037.252_LIMIT_MIN_0.3  min 0.001 max 10000)   
+		Strain_L(sL_YSZ, 0.1 min 0.001 max 10000)   
+		Strain_G(sG_YSZ, 0.1 min 0.001 max 10000) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #5 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(cubic_YSZ_phase.ticks,0) 
+		'Out_FCF(YSZ.FCF)							'Exports structure factor tables '}}}
+#endif
+
+#ifdef tetragonal_YSZ_phase 
+'{{{  
+	str  
+		phase_name "3YSZ  (tetragonal)" 
+		local CIF_PHASE_ID  5`
+		local CIF_PHASE_BLOCK_ID ="3YSZ";  
+		a tetragonal_YSZ_a  3.613159`_0.000284 min 3.59 max 3.69
+		b tetragonal_YSZ_b = tetragonal_YSZ_a; 
+		c tetragonal_YSZ_c  5.182153`_0.000748 min 5.16 max 5.19
+		al 90.        
+		be 90.        
+		ga 90.        
+		volume  67.653`_0.014 
+		space_group "137:2"  
+		site Zr1 num_posns  2   x 0.75 y 0.25 z 0.25 occ Zr+4 !Zr_content_tetragonal 0.9417 min 0 max 1.0			beq !tetragonal_YSZ_iso1  1 min 0.01 max 3.0 
+		site Y1  num_posns  2   x 0.75 y 0.25 z 0.25 occ Y+3  =1-Zr_content_tetragonal;		beq !tetragonal_YSZ_iso1  1 min 0.01 max 3.0 
+		site O1  num_posns  4   x 0.25          y 0.25          z 0.0493          occ O-2  =((Zr_content_tetragonal*4)+((1-Zr_content_tetragonal)*3))/4;:  0.98542		beq !tetragonal_YSZ_iso2  1.96422 min 0.01 max 5.0            
+  
+		scale tetragonal_YSZ_phase_scale_factor  0.000233951642`_4.361e-06	    
+		r_bragg  12.9892161 
+		Phase_Density_g_on_cm3( 6.01950586`_0.00128590279)    
+		local !CIF_Z  1		'as determined from the completely ordered structural formula  
+		local CIF_SUM_FORMULA = "";  
+		local CIF_CRYSTAL_SYSTEM ="Tetragonal";  
+ 
+		weight_percent  53.120`_2.254
+  
+'PHASE #5 MICROSTRUCTURAL INFORMATION		  
+		'CS_L(!csL5, 10000_64086.1776_LIMIT_MIN_0.3)    
+		'CS_G(!csG5, 10000_686037.252_LIMIT_MIN_0.3)    
+		Strain_L(sL_tetragonal_YSZ, 0.421916061`_0.0418031916 min 0.0001  max 3)        
+		Strain_G(sG_tetragonal_YSZ, 0.685248319`_0.0320444227 min 0.0001  max 3)     
+ 
+'PHASE #5 SPECIFIC OUTPUT - comment out as necessary  
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT  
+		Rietveld_Tics_2th(tetragonal_YSZ_phase.ticks,0)  
+		'Out_FCF(YSZ.FCF)							'Exports structure factor tables '}}} 
+		Out_CIF_STR("tetragonal_YSZ_phase.cif") 
+#endif 
+
+'##############################################################################
+'										CATHODE STRUCTURES
+'##############################################################################
+'--------------------------------------------------------------
+'Information on Ni structure
+'--------------------------------------------------------------
+#ifdef Ni_phase
+'{{{ 
+		str
+		phase_name Ni
+		local CIF_PHASE_ID  6
+		local CIF_PHASE_BLOCK_ID ="Ni";
+		Cubic( abc_Ni_metal  3.53 min 3.52 max 3.55)      
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume  43.888_0.003
+		space_group Fm-3m
+		site Ni1    x 0             y 0             z 0             occ Ni 1.         beq p6iso1  0.01000_0.14242_LIMIT_MIN_0.01 min 0.01 max 3.0            
+		
+		scale Ni_phase_scale_factor  0.00023
+		r_bragg  4.85742397
+		Phase_Density_g_on_cm3( 8.8828268_0.000667049841)  
+		local !CIF_Z  1		'as determined from the completely ordered structural formula
+		local CIF_SUM_FORMULA = "Ni";
+		local CIF_CRYSTAL_SYSTEM ="Cubic";
+		'Specimen_Displacement(!Nidis, 0)
+
+		weight_percent 50.0
+
+		'PHASE #6 MICROSTRUCTURAL INFORMATION		
+		'CS_L(csL6, 400.562238_491.069302_LIMIT_MIN_0.3 min 0.001 max 10000)  
+		'CS_G(csG6, 10000_10152493.1_LIMIT_MIN_0.3 min 0.001 max 10000)  
+		Strain_L(sL6, 0.143723264`_0.0191820763_LIMIT_MIN_0.001 min 0.001 max 1)   
+		Strain_G(sG6, 0.0858763083`_0.113390653_LIMIT_MIN_0.001 min 0.001 max 1) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+
+		'PHASE #6 SPECIFIC OUTPUT - comment out as necessary
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT
+		Rietveld_Tics_2th(Ni_phase.ticks,0)
+		'Out_FCF(Ni.FCF)							'Exports structure factor tables '}}}
+#endif
+'--------------------------------------------------------------
+'Information on Ni(OH)2 structure
+'--------------------------------------------------------------
+#ifdef Ni_dihydroxide_phase
+'{{{
+		str
+		phase_name Ni(OH)2
+		local CIF_PHASE_BLOCK_ID ="Ni(OH)2";
+		a ab_Ni_dihydroxide 3.1268   min 3.12 max 3.135
+		b =ab_Ni_dihydroxide;  
+		c c_Ni_dihydroxide 4.6060   min 4.5 max 4.7
+		al 90.      
+		be 90.      
+		ga 120.     
+		volume 39.   
+		space_group "P-3m"   
+		site Ni1    x 0            y 0            z 0             occ Ni+2 1.         beq 0.6          
+		site O1     x =1/3;        y =2/3;        z 0.2153        occ O-2  1.         beq 1.           
+		site H1     x =1/3;        y =2/3;        z 0.4537        occ H+1  1.         beq 5.2   
+
+		scale Ni_dihydroxide_phase_scale_factor  0.00023
+		r_bragg  4.85742397
+		Phase_Density_g_on_cm3( 8.8828268_0.000667049841)  
+		'Specimen_Displacement(!Nidis, 0)
+
+		weight_percent 50.0
+
+		'PHASE MICROSTRUCTURAL INFORMATION		
+		'CS_L(csL6, 400.562238_491.069302_LIMIT_MIN_0.3 min 0.001 max 10000)  
+		'CS_G(csG6, 10000_10152493.1_LIMIT_MIN_0.3 min 0.001 max 10000)  
+		Strain_L(sL_Ni_dihydroxide_phase, 0.143723264`_0.0191820763_LIMIT_MIN_0.001 min 0.001 max 1)   
+		Strain_G(sG_Ni_dihydroxide_phase, 0.0858763083`_0.113390653_LIMIT_MIN_0.001 min 0.001 max 1) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+
+		'PHASE SPECIFIC OUTPUT - comment out as necessary
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT
+		Rietveld_Tics_2th(Ni_dihydroxide_phase.ticks,0)
+		'Out_FCF(Ni_dihydroxide_phase.FCF)							'Exports structure factor tables '}}}
+#endif
+
+
+'--------------------------------------------------------------
+'Information on NiOOH structure
+'--------------------------------------------------------------
+#ifdef Ni_oxyhydroxide_phase
+'{{{
+		str
+		phase_name NiOOH
+		local CIF_PHASE_BLOCK_ID ="Ni(OH)2";
+		a a_NiOOH 4.883   min 4.85 max 4.9 
+		b b_NiOOH 2.920   min 2.85 max 3
+		c c_NiOOH 9.24    min 9.15 max 9.35
+		al 90.      
+		be beta_Ni_oxyhydroxide_phase 88.8     min 87 max 89.5
+		ga 90.      
+		volume 131.72  
+		space_group "P-3m"   
+		site Ni1    x 0.621         y 0.5           z 0.248         occ Ni+3 1.         beq 1.9          
+		site O1     x 0.925         y 0.5           z 0.147         occ O-2  1.         beq 0.3          
+		site O2     x 0.387         y 0.5           z 0.387         occ O-2  1.         beq 0.3          
+		site H1     x 0.28          y 0             z 0.53          occ H+1  0.9        beq 0.3          
+		site H2     x 0.45          y 0             z -0.05         occ H+1  0.1        beq 0.3 
+
+		scale Ni_oxyhydroxide_phase_scale_factor  0.00023
+		r_bragg  4.85742397
+		Phase_Density_g_on_cm3( 8.8828268_0.000667049841)  
+		'Specimen_Displacement(!Nidis, 0)
+
+		weight_percent 50.0
+
+		'PHASE MICROSTRUCTURAL INFORMATION		
+		'CS_L(csL6, 400.562238_491.069302_LIMIT_MIN_0.3 min 0.001 max 10000)  
+		'CS_G(csG6, 10000_10152493.1_LIMIT_MIN_0.3 min 0.001 max 10000)  
+		Strain_L(sL_Ni_oxyhydroxide_phase, 0.143723264`_0.0191820763_LIMIT_MIN_0.001 min 0.001 max 1)   
+		Strain_G(sG_Ni_oxyhydroxide_phase, 0.0858763083`_0.113390653_LIMIT_MIN_0.001 min 0.001 max 1) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+
+		'PHASE SPECIFIC OUTPUT - comment out as necessary
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT
+		Rietveld_Tics_2th(Ni_oxyhydroxide_phase.ticks,0)
+		'Out_FCF(Ni_oxyhydroxide_phase.FCF)							'Exports structure factor tables '}}}
+#endif
+
+'--------------------------------------------------------------
+'Information on NiO structure
+'--------------------------------------------------------------
+#ifdef NiO_phase
+'{{{ 
+		str
+		phase_name NiO
+		local CIF_PHASE_BLOCK_ID ="NiO";
+		Cubic( NiO_cubic_LP 4.196 min 4.15 max 4.245)
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume  40.698_0.052
+		space_group Fm-3m
+		volume  73.128
+		site Ni1		num_posns  4   x 0             y 0             z 0             occ Ni+2 1.         beq NiO_beq_Ni .1 min 0.01 max = NiO_beq_O;         
+		site O1 		num_posns  4   x 0.5           y 0.5           z 0.5           occ O-2  1.         beq NiO_beq_O .1 min 0.01 max 3.0                   
+		
+		scale NiO_phase_scale_factor  1.94183206e-06_5.946e-08	  
+		r_bragg  1.62226203
+		Phase_Density_g_on_cm3( 6.78424897)  
+		local !CIF_Z  1		'as determined from the completely ordered structural formula
+		local CIF_SUM_FORMULA = "NiO";
+		local CIF_CRYSTAL_SYSTEM ="Cubic";
+		'Specimen_Displacement(!NiOdis, 0)
+
+		weight_percent 50.0
+
+		'PHASE #6.2 MICROSTRUCTURAL INFORMATION		
+		'CS_L(!csL6p2, 10000)  
+		'CS_G(!csG6p2, 10000)  
+		Strain_L(sL_NiO, 0.001 min 0.0001 max 2)  
+		Strain_G(sG_NiO, 0.001 min 0.0001 max 2)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+
+		'PHASE #6.2 SPECIFIC OUTPUT - comment out as necessary
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT
+		Rietveld_Tics_2th(NiO_phase.ticks,0)
+		'Out_FCF(NiO.FCF)							'Exports structure factor tables '}}}
+#endif
+
+'-------------------------------------------------------------- 
+'Information on SrZrO3 (cubic) structure  
+'-------------------------------------------------------------- 
+#ifdef SrZrO3_cubic_phase
+'{{{ 
+		str
+		phase_name SrZrO3
+		local CIF_PHASE_ID  7
+		local CIF_PHASE_BLOCK_ID ="SrZrO3";
+		
+		Cubic( @  4.12)
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume  40.698_0.052
+		space_group Pm-3m
+		volume  68.957_0.122
+		site Sr1    x 0.5           y 0.5           z 0.5           occ Sr+2 1.         beq 0.5 min 0.1 max = SrZrO3_cubic_O_beq;
+		site Zr1    x 0             y 0             z 0             occ Zr+4 1.         beq 0.5 min 0.1 max = SrZrO3_cubic_O_beq;
+		site O1     x 0.5           y 0             z 0             occ O-2  1.         beq SrZrO3_cubic_O_beq 1 min 0.1 max 5
+		                                                                                    
+		scale SrZrO3_cubic_phase_scale_factor  4.20881269e-07_8.588e-08_LIMIT_MIN_1e-15	  
+		r_bragg  1.64122174
+		Phase_Density_g_on_cm3( 5.46252623_0.00967204083)  
+		local !CIF_Z  1		'as determined from the completely ordered structural formula
+		local CIF_SUM_FORMULA = "";
+		local CIF_CRYSTAL_SYSTEM ="Cubic";
+		'Specimen_Displacement(!SZOdis,0)
+
+		weight_percent 50.0
+
+		'PHASE #7 MICROSTRUCTURAL INFORMATION		
+		'CS_L(csL7, 10000_5252431.11_LIMIT_MIN_0.3)  
+		'CS_G(csG7, 10000_324097503_LIMIT_MIN_0.3)  
+		Strain_L(sL7, 0.5 min 0.0001 max 1)  
+		Strain_G(sG7, 0.5 min 0.0001 max 1)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+
+		'PHASE #7 SPECIFIC OUTPUT - comment out as necessary
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT
+		Rietveld_Tics_2th(SrZrO3_cubic_phase.ticks,0)
+		'Out_FCF(SZO.FCF)							'Exports structure factor tables	'}}}
+#endif
+
+'-------------------------------------------------------------- 
+'Information on SrZrO3 (orthorhombic) structure  
+'-------------------------------------------------------------- 
+#ifdef SrZrO3_ortho_phase
+'{{{ 
+		str
+		phase_name SrZrO3_ortho
+		local CIF_PHASE_ID  7
+		local CIF_PHASE_BLOCK_ID ="SrZrO3";
+		
+		space_group "P b n m"
+		
+		a @  5.728496_0.002611 '5.7253 
+		b @  5.780903_0.003209 '5.7497 
+		c @  8.077204_0.002861 '8.0977 
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume  267.484_0.214
+		site Sr1   x 0.0017        y 0.5315        z 0.25          occ Sr+2 1.         beq 0.394784176    'x 0.0017        y 0.5315        z 0.25          occ Sr+2 1.         beq 0.394784176  
+		site Zr1   x 0             y 0             z 0             occ Zr+4 1.         beq 0.13422662     'x 0             y 0             z 0             occ Zr+4 1.         beq 0.13422662   
+		site O1    x -0.0810       y -0.0210       z 0.25          occ O-2  1.         beq 0.394784176    'x -0.0810       y -0.0210       z 0.25          occ O-2  1.         beq 0.394784176  
+		site O2    x 0.2155        y 0.2843        z 0.0342        occ O-2  1.         beq 0.315827341    'x 0.2155        y 0.2843        z 0.0342        occ O-2  1.         beq 0.315827341  
+		                                                                                    
+		scale SrZrO3_ortho_phase_scale_factor  5.68210323e-08_6.531e-09	  
+		r_bragg  7.07198159
+		Phase_Density_g_on_cm3( 5.63295044_0.00451033798)  
+		local !CIF_Z  1		'as determined from the completely ordered structural formula
+		local CIF_SUM_FORMULA = "";
+		local CIF_CRYSTAL_SYSTEM ="Cubic";
+		'Specimen_Displacement(!SZOdis,0)
+
+		weight_percent 50.0
+
+		'PHASE #7 MICROSTRUCTURAL INFORMATION		
+		'CS_L(csL7, 10000_5252431.11_LIMIT_MIN_0.3)  
+		'CS_G(csG7, 10000_324097503_LIMIT_MIN_0.3)  
+		Strain_L(sL_SrZrO3_ortho, 0.216512242_0.0999134589_LIMIT_MIN_0.0001)  
+		Strain_G(sG_SrZrO3_ortho, 0.288015886_0.0849157631_LIMIT_MIN_0.0001)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+
+		'PHASE #7 SPECIFIC OUTPUT - comment out as necessary
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT
+		Rietveld_Tics_2th(SrZrO3_ortho_phase.ticks,0)
+		'Out_FCF(SZO.FCF)							'Exports structure factor tables	'}}}
+#endif
+
+
+		
+
+'-------------------------------------------------------------- 
+'Information on SrO structure  
+'-------------------------------------------------------------- 
+#ifdef SrO_phase
+'{{{ 
+	str 
+		phase_name SrO
+		local CIF_PHASE_ID  8
+		local CIF_PHASE_BLOCK_ID ="YSZ"; 
+		Cubic(  @ 5.138564_0.000372 min 5.1 max 5.16) ' 5.138564     
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume  135.683
+		space_group Fm-3m
+		site Sr1		num_posns  4   x 0.5           y 0.5           z 0.5           occ Sr+2 1.         beq 0.394784176  
+		site O1 		num_posns  4   x 0.            y 0.            z 0.            occ O-2  1.         beq 0.394784176           
+ 
+		scale SrO_phase_scale_factor  1.46440211e-07_5.626e-09	   
+		r_bragg  9.41485676
+		Phase_Density_g_on_cm3( 5.07253612)   
+		local !CIF_Z  1		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = ""; 
+		local CIF_CRYSTAL_SYSTEM ="Cubic"; 
+		'Specimen_Displacement(!SrOdis, 0) 
+
+		weight_percent 50.0
+ 
+'PHASE #8 MICROSTRUCTURAL INFORMATION		 
+		'CS_L(!csL8, 704.984116_1922.2812_LIMIT_MIN_0.3)   
+		'CS_G(!csG8, 117.880043_32.6252962_LIMIT_MAX_24.8943593)   
+		Strain_L(sL_SrO, 0.0368650408_0.0743150375_LIMIT_MIN_0.0001 min 0.0001 max 2)   
+		Strain_G(sG_SrO, 0.00086992474_7.28963391_LIMIT_MIN_0.0001  min 0.0001 max 2) 
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #8 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(SrO_phase.ticks,0) 
+		'Out_FCF(SrO.FCF)							'Exports structure factor tables '}}}
+#endif
+
+'-------------------------------------------------------------- 
+'Information on RHOMBOHEDRAL-LSCF-II structure  
+'-------------------------------------------------------------- 
+#ifdef second_rhombo_LSCF
+'{{{ 
+		str 
+		phase_name R-3c-La0.6Sr0.4Co0.2Fe0.8O3 
+		local CIF_PHASE_ID  9
+		local CIF_PHASE_BLOCK_ID ="R-3c-La0.6Sr0.4Co0.2Fe0.8O3";           
+		Hexagonal(  @  5.533596_0.000462,  @  13.457197_0.001426)  
+		al 90.       
+		be 90.       
+		ga 120.      
+		volume  356.862_0.071
+		space_group "R-3cH" 
+		site La1		num_posns  6    x 0             y 0             z 0.25          occ La+3 lantha  0.30583_0.01486 min 0.01 max 1      beq p9iso1  0.19379_0.03635 min 0.01 max 3.0 
+		site Sr1		num_posns  6    x 0             y 0             z 0.25          occ Sr+2 =1-lantha;:  0.69417_0.01486													beq p9iso1  0.19379_0.03635 min 0.01 max 3.0 
+		site Co1		num_posns  6    x 0             y 0             z 0             occ Co+3 !co  0.2_0.20084_LIMIT_MIN_0.05 min 0.05 max 0.5     beq p9iso2  0.37435_0.03918 min 0.01 max 3.0             
+		site Fe1		num_posns  6    x 0             y 0             z 0             occ Fe+3 =1-co; :  0.80000				         					beq p9iso2  0.37435_0.03918 min 0.01 max 3.0             
+		site O1		num_posns  18   x p9xpos5  0.55346_0.00084 y 0             z 0.25          occ O-2  1.         														beq p9iso3  1.26335_0.11156 min 0.01 max 5.0
+		 
+		scale second_rhombo_LSCF_scale_factor  1.35698202e-06_3.353e-08	   
+		r_bragg  4.19140328
+		Phase_Density_g_on_cm3( 5.78612239_0.0576227948)   
+		local !CIF_Z  2		'as determined from the completely ordered structural formula 
+		local CIF_SUM_FORMULA = "LSCF"; 
+		local CIF_CRYSTAL_SYSTEM ="rhombohedral"; 
+		'Specimen_Displacement(LSCFdis_II,-0.0294191669_0.00715060881)				'height displacement in mm 
+
+		weight_percent 50.0
+ 
+		 
+'PHASE #2 MICROSTRUCTURAL INFORMATION		 
+		CS_L(csL9, 10000_125170.057_LIMIT_MIN_0.3)   
+		CS_G(csG9, 10000_21476588.5_LIMIT_MIN_0.3)   
+		Strain_L(sL9, 0.0001_0.0325293006_LIMIT_MIN_0.0001)   
+		Strain_G(sG9, 1.00809301_0.0156853804)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+ 
+'PHASE #2 SPECIFIC OUTPUT - comment out as necessary 
+		'append_bond_lengths							'adds bond lengths to .INP/.OUT 
+		Rietveld_Tics_2th(second_rhombo_LSCF.ticks,0) 
+		'Out_FCF(R-3c_LSCF.FCF)							'Exports structure factor tables '}}}
+#endif
+
+'-------------------------------------------------------------- 
+'Information on AgO phase - tetragonal according to 1986 paper 
+'Journal of Solid State Chemistry (1986) 65, p. 225-230
+'-------------------------------------------------------------- 
+#ifdef AgO_phase
+str
+		phase_name AgO
+		local CIF_PHASE_ID  10
+		local CIF_PHASE_BLOCK_ID ="AgO"; 
+		Tetragonal( AgO_tetragonal_a  6.83300 min 6.8 max 7, AgO_tetragonal_c  9.12200 min 9 max 9.3)  
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume  86.1
+		space_group 88:2
+		site Ag1    x 0             y 0             z 0             occ Ag+2 1.         beq 1.32647483   
+		site Ag2    x 0             y 0             z 0.5           occ Ag+2 1.         beq 0.457949644  
+		site O1     x 0.0798        y 0.0130        z 0.2128        occ O-2  1.         beq 0.521115112  
+		
+		scale AgO_phase_scale_factor 1e-05_3e-09
+		r_bragg 6.123
+		Phase_Density_g_on_cm3(7.14)   
+		'local !CIF_Z 2
+		local CIF_SUM_FORMULA = "AgO";
+		local CIF_CRYSTAL_SYSTEM ="Tetragonal";
+
+		weight_percent 10.0
+
+		'CS_L(csL9, 10000_125170.057_LIMIT_MIN_0.3)   
+		'CS_G(csG9, 10000_21476588.5_LIMIT_MIN_0.3)   
+		Strain_L(sL_AgO, 0.0001_0.0325293006_LIMIT_MIN_0.0001)   
+		Strain_G(sG_AgO, 1.00809301_0.0156853804)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+#endif
+
+'-------------------------------------------------------------- 
+'Information on PtO phase - ICSD 105543
+'-------------------------------------------------------------- 
+#ifdef PtO_phase
+str
+		phase_name PtO
+		local CIF_PHASE_ID  11
+		local CIF_PHASE_BLOCK_ID ="PtO";
+		Cubic( PtO_cubic_a  5.15 min 5.05 max 5.25)
+		al 90.      
+		be 90.      
+		ga 90.      
+		volume 100
+		space_group Fm-3m
+		site Pt1    x 0            y 0            z 0            occ Pt+2 1.         beq 0.1
+		site O1     x 0.5          y 0.5          z 0.5          occ O-2  1.         beq 0.1
+
+		scale PtO_phase_scale_factor 1e-05_3e-09
+		r_bragg 6.123
+		Phase_Density_g_on_cm3(7.14)   
+		'local !CIF_Z 2
+		local CIF_SUM_FORMULA = "PtO";
+		local CIF_CRYSTAL_SYSTEM ="Cubic";
+
+		weight_percent 10.0
+
+
+		'CS_L(csL9, 10000_125170.057_LIMIT_MIN_0.3)   
+		'CS_G(csG9, 10000_21476588.5_LIMIT_MIN_0.3)   
+		Strain_L(sL_PtO, 0.0001_0.0325293006_LIMIT_MIN_0.0001)   
+		Strain_G(sG_PtO, 1.00809301_0.0156853804)
+
+		TCHZ_Peak_Type( pku_local,=pku;, pkv_local,=pkv;,pkw_local,=pkw;,pkz_local,=pkz;, pky_local,=pky;,pkx_local,=pkx;)   
+#endif
+
+		
+'##############################################################################                                                  
+'##############################################################################
+
+ 
+ 
+	elemental_composition
+	{
+                       Rietveld
+     CO             5.330`_0.052
+     FE            23.516`_0.258
+     LA            29.012`_0.665
+     O             22.970`_0.214
+     SR            19.172`_0.191
+	} 
+	 
+	 
+			 
+'OUTPUT FOR XDD AND ALL STRUCTURES 
+			 
+		Rietveld_Plot(Rietveld_plot.xyd)
+		'Out_pdCIF(filename.cif, "meas", =Get(bkg);) 
+		 
+		 
+		
+'{{{ Macros
+
+/*
+Debye-Scherrer correction for a non-concentric capillary placement.
+ 
+This follows the maths of K&A and describes the offset in polar coordinates.
+The normal "vertical" (or "perpendicular") displacement is when sigma == 90
+The normal "horizontal" (or "parallel") displacement is when sigma == 0
+*/
+macro Debye-Scherrer_Specimen_Displacement { DSSD }
+macro DSSD(u, u_v) { DSSD(u, u_v,,90) } ''standard displacement perpendicular to the beam
+macro DSSD(u, u_v, s, s_v)
+{
+   #m_argu u ''offset of the sample from the centre of the gonio
+   #m_argu s ''angle subtended from the "sample" position to the actual centre of the gonio (in deg)
+ 
+   If_Prm_Eqn_Rpt(u, u_v, min =-Rs/10; max =Rs/10;) ''max offset of a tenth of a radius
+   If_Prm_Eqn_Rpt(s, s_v, min =0; max =180;) ''full rotation is provided by a negative u length.
+ 
+   '' You need "Rad" at the beginning, as th2_offset takes a value in degrees, and this formula is in radians
+   ''This is the small angle implementation, the full one should have Arcsin() around everything after the Rad
+   th2_offset = Rad (CeV(u, u_v) / Rs) Sin(2 Th - CeV(s, s_v) Deg); 
+}
+
+macro Get_Distance(sites, c, d_calc)
+{
+   #m_ifarg c ""
+      #m_unique_not_refine c
+   #m_endif
+	sites_distance c
+		load site_to_restrain { sites }
+	prm = c; : d_calc
+}
+
+
+'###############################################################################
+'###############################################################################
+
+''alternative GOF value as defined in Henn, J. 2016. "An Alternative to the Goodness of Fit." Acta Crystallographica A 72 (6): 696-703.
+macro aGoFs(val) {
+	prm !N_par = Get(number_independent_parameters);
+	xdd_sum !N_ref = Yobs-Yobs + 1; ''this is the number of datapoints
+	xdd_sum !delta_sq = (Yobs - Ycalc)^2;
+	xdd_sum !sigma_sq_1 = Yobs;
+	xdd_sum !sigma_sq_2 = SigmaYobs^2;
+ 
+	''if SigmaYobs is not defined, then this makes sure you use sigma = sqrt(Yobs)
+	prm sigma_sq = If(sigma_sq_2 == 0, sigma_sq_1,sigma_sq_2);
+ 
+	chi2 = (N_ref/(N_ref - N_par)) (delta_sq / sigma_sq); : val
+}
+
+'###############################################################################
+'###############################################################################
+
+macro Out_General_CIF_test(file)
+{
+ 	out file
+ 	   if Prm_There(cell_formula_units_Z) {
+ 	   } else {
+ 	   local !cell_formula_units_Z 1
+ 	   }
+ 	   if Prm_There(phase_number) {
+ 	   } else {
+ 	   local !phase_number 1
+ 	   }
+   	Out_String("data_overall")
+   	Out(Abs(Get(refine_ls_shift_on_su_max)), "\n_refine_ls_shift/su_max %3.4f")       
+      Out_String("\n_computing_structure_refinement TOPAS-V5")
+      Out(Get(number_independent_parameters), "\n_refine_ls_number_parameters %g")  	
+      if Obj_There(scrysts) {  
+      Out((Get(gof)^2), "\n_refine_ls_goodness_of_fit_gt %1.5f")  
+      '' / Max((Sqrt(Yobs)),1)
+      xdd_sum !denominator = Abs(Sqrt(Yobs));
+      xdd_sum !numerator = Abs(Abs(Sqrt(Yobs)) - Abs(Sqrt(Ycalc)));
+      prm Unweighted_r_factor_based_F = numerator/ denominator;
+      Out(Unweighted_r_factor_based_F, "\n_refine_ls_R_factor_gt %1.5f")  
+      Out(Get(r_wp), "\n_refine_ls_wR_factor_gt %1.5f")
+      } else {
+      Out_String("\n_pd_block_id \n")  
+   	for xdds {
+   	Out(Get(xdd_path_name), "%s|") 
+   	}
+   	Out_String("overall") 
+      Out((Get(gof)^2), "\n_refine_ls_goodness_of_fit_all %1.5f")  
+      Out(Get(r_p), "\n_pd_proc_ls_prof_R_factor %1.5f")
+      Out(Get(r_wp), "\n_pd_proc_ls_prof_wR_factor %1.5f")
+      Out(Get(r_exp), "\n_pd_proc_ls_prof_wR_expected %1.5f")   	 
+      Out_String("\nloop_ _pd_phase_block_id")
+      for xdds {
+      for strs {
+    	Out(phase_number, "\nphase_%V")
+    	Out(Get(sp_grp_char), "_%s")
+    	}
+    	}
+     Out_String("\nloop_ _pd_block_diffractogram_id\n")	    
+     for xdds {
+     Out(Get(xdd_path_name), "%s\n")
+     }
+     }
+     Out_String("\n#######End of overall data loop#######")
+ 
+if Obj_There(scrysts) {   
+     	Out_CIFSTR(file)
+		Out_FCFSXtal(file)
+} else {
+    for xdds {
+      	Out_CIFSTR(file)
+      	}
+			Out_CIFdata(file)
+ 
+}
+}
+
+'###############################################################################
+'###############################################################################
+
+macro Out_CIFSTR(file) {
+out file append
+for strs {
+			if Obj_There(scrysts) {
+			Out_String("\n#######Start of single crystal structure loop#######")
+			} else {
+			Out_String("\n#######Start of powder structure loop#######")
+ 			Out(phase_number, "\ndata_phase_%V")
+ 			Out(Get(sp_grp_char), "_%s")
+ 			Out_String("\nloop_ _pd_block_diffractogram_id\n")	
+ 			Out(Get(xdd_path_name), "%s\n")
+			Out_String("\n_cell_measurement_temperature")
+			if Prm_There(Temperature) {
+    		Out(Get(Temperature), " %V")
+    		} else {
+    		Out_String(" 298.15")
+    		}    		  
+      	}
+ 
+      	Out(Get(a), "\n_cell_length_a %V")
+      	Out(Get(b), "\n_cell_length_b %V")
+      	Out(Get(c), "\n_cell_length_c %V")
+      	Out(Get(al), "\n_cell_angle_alpha %V")
+      	Out(Get(be), "\n_cell_angle_beta %V")
+      	Out(Get(ga), "\n_cell_angle_gamma %V")
+      	Out(Get(cell_volume), "\n_cell_volume %V")      	           	
+      	if Obj_There(mag_sg) {
+      	Out(Get(mag_sg), "\n_space_group_IT_number %s")
+      	Out_String("\nloop_\n_space_group_symop_operation_xyz")
+      	Out_String("\n_magnetic_space_group_symop_operation_mxmymz")
+      	Out_String("\n_magnetic_space_group_symop_operation_timereversal")
+      	Out(Get(mag_sp_xyzs_txt),  "%s")
+      	} else {
+      	Out(Get(sp_grp_char), "\n_space_group_name_H-M_alt %s")
+      	Out_String("\nloop_\n_space_group_symop_operation_xyz")
+      	Out(Get(sp_xyzs_txt),  "%s")
+      	}
+			Out_String("\nloop_")
+			Out_String("\n_atom_type_symbol")
+			Out_String("\n_atom_type_number_in_cell\n")			
+ 
+			 atom_out file append
+			 load out_record out_fmt out_eqn  { 
+			" %s" = Get_From_String(Get(current_atom), site);
+			" %3.0f\n" = Get_From_String(Get(current_atom), num_posns);
+			}
+			out file append
+			Out_String("\nloop_")
+				Out_String("\n_atom_site_label")
+      	   Out_String("\n_atom_site_type_symbol")
+      	   Out_String("\n_atom_site_fract_x")
+      	   Out_String("\n_atom_site_fract_y")
+      	   Out_String("\n_atom_site_fract_z")
+      	   Out_String("\n_atom_site_occupancy")
+      	   Out_String("\n_atom_site_symmetry_multiplicity")      	
+      	   Out_String("\n_atom_site_adp_type")
+      	   Out_String("\n_atom_site_U_iso_or_equiv\n")      	   
+      	   atom_out file append
+      	   load out_record out_fmt out_eqn           
+      	      {            
+      	         "%s" = Get_From_String(Get(current_atom), site);
+      	         " %s" = Get_From_String(Get(current_atom), atom);
+      	         " %V" = Get_From_String(Get(current_atom), x);
+      	         " %V" = Get_From_String(Get(current_atom), y);
+      	         " %V" = Get_From_String(Get(current_atom), z);
+      	         " %V" = Get_From_String(Get(current_atom), occ);
+      	         " %3.0f" = Get_From_String(Get(current_atom), num_posns);
+      	         " %s" = "Biso";
+      	         " %V\n" = Get_From_String(Get(current_atom), beq);
+      	         }
+      	   out file append
+      	local !density = ((1.6605402 Get(cell_mass)) / Get(cell_volume));
+      	Out(density, "\n_exptl_crystal_density_diffrn %2.5f")
+      	Out(cell_formula_units_Z, "\n_cell_formula_units_Z %3.0f")
+      	local !chemical_formula_weight = Get(cell_mass)/cell_formula_units_Z;:  241.84175
+      	Out(chemical_formula_weight, "\n_chemical_formula_weight %11.5f")
+      	 ''  if Obj_There(adps) {
+      	   Out_String("\nloop_")      	   
+      	   Out_String("\n_atom_site_aniso_label")
+      	   Out_String("\n_atom_site_aniso_U_11")
+      		Out_String("\n_atom_site_aniso_U_22")
+      		Out_String("\n_atom_site_aniso_U_33")
+      		Out_String("\n_atom_site_aniso_U_12")
+      		Out_String("\n_atom_site_aniso_U_13")
+      		Out_String("\n_atom_site_aniso_U_23\n")
+      		atom_out file append
+      	   load out_record out_fmt out_eqn           
+      	      {            
+      	         "%s" = Get_From_String(Get(current_atom), site);
+           			" %V" = Get_From_String(Get(current_atom), u11);
+           			" %V" = Get_From_String(Get(current_atom), u22);
+           			" %V" = Get_From_String(Get(current_atom), u33);
+           			" %V" = Get_From_String(Get(current_atom), u12);
+           			" %V" = Get_From_String(Get(current_atom), u13);
+           			" %V\n" = Get_From_String(Get(current_atom), u23);
+      	         }
+      	      ''   }
+      if Obj_There(mag_sg) {      		
+      out file append      
+		Out_String("\n\nloop_")
+		Out_String("\n_magnetic_atom_site_label")
+		Out_String("\n_magnetic_atom_site_moment_crystalaxis_mx")
+      Out_String("\n_magnetic_atom_site_moment_crystalaxis_my")
+      Out_String("\n_magnetic_atom_site_moment_crystalaxis_mz")
+		atom_out file append
+		load out_record out_fmt out_eqn
+                 {
+		"\n%s" = Get_From_String(Get(current_atom), site);
+		"%11.5f" = Get(a) Get_From_String(Get(current_atom), mlx);        
+		"%11.5f" = Get(b) Get_From_String(Get(current_atom), mly);        
+	         "%11.5f" = Get(c) Get_From_String(Get(current_atom), mlz);        
+                  }                  
+      } else {
+      	         }
+ 
+      out file append
+      	Out(Get(cif_bonds_angles), "%s")
+         Out_String("\n#######End of Structure loop#######")
+}
+}
+
+'###############################################################################
+'###############################################################################
+
+macro  Out_CIFdata(file)  {
+   for xdds {
+out file append
+			Out_String("\n#######Start of powder data loop#######")
+			Out(Get(xdd_path_name), "\ndata_pxrd_%s") 
+    		Out(Get(xdd_path_name), "\n_pd_block_id %s")
+    		Out_String("\nloop_")
+    		Out_String("\n_pd_phase_id")
+    		Out_String("\n_pd_phase_block_id")
+    		Out_String("\n_pd_phase_mass_%")
+    		for strs 
+    		{
+    			Out(phase_number, "\n%V")
+    			Out(phase_number, " phase_%V")
+    			Out(Get(sp_grp_char), "_%s")
+    			Out(Get(weight_percent), " %1.2f")
+    		} 
+    		if Obj_There(neutron) {
+    			} else {  
+    				local !Mu = Get(mixture_MAC) Get(mixture_density_g_on_cm3);
+    				Out(Mu, "\n_exptl_absorpt_coefficient_mu %1.2f")    			
+    					}		
+    		   if And(Obj_There(neutron), Obj_There(pk_xo)) {
+    		   } else {
+    			Out(Get(lam), "\n_diffrn_radiation_wavelength %1.5f")
+    			if Prm_There(LP_Factorval){
+    			Out(LP_Factorval, "\n_diffrn_radiation_polarisn_norm %2.3f")
+    			}
+    			}
+       		if Obj_There(neutron) {
+    			Out_String("\n_diffrn_radiation_probe neutron")
+    			} else {
+    			Out_String("\n_diffrn_radiation_probe x-ray")
+    			}
+    			if Obj_There(scrysts) {  
+     		 	Out((Get(gof)^2), "\n_refine_ls_goodness_of_fit_gt %1.5f")  
+     		 	'' / Max((Sqrt(Yobs)),1)
+     		 	xdd_sum !denominator = Sqrt(Yobs);
+     		 	xdd_sum !numerator = Abs(Sqrt(Yobs) - Sqrt(Ycalc));
+     		 	prm Unweighted_r_factor_based_F = numerator/ denominator;
+     		 	Out(Unweighted_r_factor_based_F, "\n_refine_ls_R_factor_gt %1.5f")  
+     		 	Out(Get(r_wp), "\n_refine_ls_wR_factor_gt %1.5f")
+      		} else {
+      		Out((Get(gof)^2), "\n_refine_ls_goodness_of_fit_all %1.5f")
+     			Out(Get(r_p), "\n_pd_proc_ls_prof_R_factor %1.5f")
+     			Out(Get(r_wp), "\n_pd_proc_ls_prof_wR_factor %1.5f")
+     			Out(Get(r_exp), "\n_pd_proc_ls_prof_wR_expected %1.5f") 
+				}      		
+      		Out_String("\n_pd_calc_method Rietveld")
+      		if And(Obj_There(neutron), Obj_There(pk_xo)) {
+      			Out_String("\n_pd_meas_scan_method tof")
+      			Out(two_theta, "\n_pd_meas_2theta_fixed %1.5f", "(%.9g)")
+      			} else {
+   					Out(Get(start_X), "\n_pd_proc_2theta_range_min %11.5f")
+   					Out(Get(finish_X), "\n_pd_proc_2theta_range_max %11.5f")
+   					Out(Get(x_calculation_step), "\n_pd_proc_2theta_range_inc %11.5f")
+   				}
+   			Out_String("\nloop_")
+   			if And(Obj_There(neutron), Obj_There(pk_xo)) {
+					Out_String("\n_pd_proc_point_id")
+   				Out_String("\n_pd_meas_time_of_flight")
+   				Out_String("\n_pd_proc_d_spacing")
+  					Out_String("\n_pd_proc_intensity_total")
+  					Out_String("\n_pd_proc_ls_weight")
+  					Out_String("\n_pd_calc_intensity_total\n")
+  					xdd_out file append 
+					load out_record out_fmt out_eqn
+					{
+	 				  "%1.0f" = Xi;
+					  " %11.5f" = X;
+	 				  " %11.5f"  = (1.997e-03/((difc/(505.56*Sin(Deg (two_theta/2))))*Sin((Deg (two_theta/2)))))*X;
+	 				  " %11.5f" = Yobs;
+	 				  "(%1.0f)" = SigmaYobs;
+	 				  " %11.5f" = If(Get(weighting) < 1, 1, Get(weighting));
+	 				  " %11.5f\n" = Ycalc;	 			 
+	 				 }	
+	 			} else {	 			
+	 				Out_String("\n_pd_proc_point_id")
+   			   Out_String("\n_pd_meas_2theta_scan")
+  					Out_String("\n_pd_proc_d_spacing")  				
+  					Out_String("\n_pd_proc_intensity_total")
+  					Out_String("\n_pd_calc_intensity_total")
+  					Out_String("\n_pd_proc_ls_weight\n")  					
+  						xdd_out file append 
+  							load out_record out_fmt out_eqn
+  							{
+  						 	 "%1.0f" = Xi;
+  							 " %11.5f" = X;
+  						 	 " %11.5f"   = Lam / (2 Sin((Deg (X/2))));
+  						 	 " %11.5f" = Yobs;
+  						 	 "(%1.0f)" = SigmaYobs;
+  						 	 " %11.5f" = Ycalc;
+  						 	 " %11.5f\n" = If(Get(weighting) < 1, 1, Get(weighting));
+  						 	 }
+  		 			 	}
+  		 		   out file append
+  		 		   	Out_String("\n#######End of data loop#######")
+		 	Out_String("\nloop_")
+       		Out_String("\n_refln_index_h")
+       		Out_String("\n_refln_index_k")
+       		Out_String("\n_refln_index_l")
+       		Out_String("\n_pd_refln_phase_id") 
+       		Out_String("\n_refln_d_spacing")
+       		Out_String("\n_refln_F_squared_calc")
+       		Out_String("\n_refln_F_squared_meas")
+       		Out_String("\n_refln_F_squared_sigma")
+       		Out_String("\n_refln_include_status\n") 	    	
+       		for strs 
+       		{ 
+       			phase_out file append
+       		   load out_record out_fmt out_eqn
+       		   {     	   
+       		      "%4.0f" = H;
+       		      "%4.0f" = K;
+       		      "%4.0f" = L;
+       		      "%4.0f" = phase_number; 
+       		      " %11.5f"  = D_spacing;
+       		      " %11.5f" = I_no_scale_pks;
+       		      " %11.5f" = Iobs_no_scale_pks;
+       		      " %4.5f o\n" = Iobs_no_scale_pks_err;      		        		      
+      		   }
+      		}      		      	     
+      out file append
+      Out_String("\n#######End of HKL loop#######")
+}
+
+
+
+
+'###############################################################################
+'###############################################################################
+
+
+
+'###############################################################################
+'###############################################################################
+
+
+'###############################################################################
+'###############################################################################
+
+
+
+'###############################################################################
+'###############################################################################
+
+'}}}
+	
